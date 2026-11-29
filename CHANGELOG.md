@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0rc1] - 2026-11-29
+
+First release candidate of v0.1.0, published to TestPyPI and as `ghcr.io/rayhan212/pentrep:0.1.0rc1`.
+
 ### Added
 - Project skeleton: `pentrep` CLI with `--version`, `--help` and `--debug`.
 - Tooling: uv, ruff, mypy (strict), pytest with coverage gate, pre-commit, GitHub Actions CI.
@@ -42,3 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Pages workflow publishing the sample report built from `examples/`.
 - Release workflow with PyPI Trusted Publishing: `vX.Y.Z-rcN` tags go to TestPyPI, `vX.Y.Z` tags to PyPI.
 - README: quickstart, Docker usage, screenshots and links to the sample report.
+
+[Unreleased]: https://github.com/Rayhan212/pentrep/compare/v0.1.0-rc1...HEAD
+[0.1.0rc1]: https://github.com/Rayhan212/pentrep/releases/tag/v0.1.0-rc1

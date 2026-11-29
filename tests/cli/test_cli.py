@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.metadata
 import re
 import runpy
 import subprocess
@@ -20,8 +21,13 @@ def test_version_flag_prints_name_and_version(runner: CliRunner) -> None:
     assert result.stdout.strip() == f"pentrep {__version__}"
 
 
-def test_version_is_dev_version_for_m1() -> None:
-    assert __version__ == "0.1.0.dev0"
+def test_version_is_the_release_candidate() -> None:
+    """M7.8: the first release candidate (git tag v0.1.0-rc1)."""
+    assert __version__ == "0.1.0rc1"
+
+
+def test_version_matches_the_installed_package_metadata() -> None:
+    assert importlib.metadata.version("pentrep") == __version__
 
 
 def test_python_dash_m_matches_console_script() -> None:
