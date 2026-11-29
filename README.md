@@ -5,7 +5,7 @@
 
 [![CI](https://github.com/Rayhan212/pentrep/actions/workflows/ci.yml/badge.svg)](https://github.com/Rayhan212/pentrep/actions/workflows/ci.yml)
 
-**Status:** v0.1.0 release in preparation.
+**Status:** v0.1.0, the first stable release. See the [changelog](CHANGELOG.md).
 
 - Validates `findings.yaml` and reports every problem with `file:line:col`, a stable error code and a hint.
 - Scores findings from CVSS 3.1 vectors (own implementation, checked against FIRST's published examples).
