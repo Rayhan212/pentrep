@@ -395,6 +395,12 @@ Runnable at the end: `pipx install pentrep && pentrep init && pentrep build find
   > example PDF, about 10 KB and 30 KB), links to the Pages sample report (HTML/PDF/MD), the safety-net notice and
   > `docs/errors.md`. `tests/unit/test_docs.py` checks these sections and that every CLI flag in `--help` appears in the
   > README (NFR-13).
-- [ ] M7.8 Release candidate: bump to `0.1.0rc1`, update CHANGELOG, tag `v0.1.0-rc1`; in a clean `python:3.12` container run the TestPyPI `pipx install` → `init` → `build -f html -f md` (PRD M7 AC)
+- [x] M7.8 Release candidate: bump to `0.1.0rc1`, update CHANGELOG, tag `v0.1.0-rc1`; in a clean `python:3.12` container run the TestPyPI `pipx install` → `init` → `build -f html -f md` (PRD M7 AC)
   files: `src/pentrep/__init__.py`, `CHANGELOG.md`
+  > note: (2026-11-29): done. Version 0.1.0rc1 and the CHANGELOG were merged in PR #3. The tag `v0.1.0-rc1` (on merge
+  > commit 20c5f69) was pushed by the owner, because this session's git proxy refuses tag pushes (HTTP 403).
+  > Release run 46228369955: TestPyPI publish OK, then `verify-testpypi` in a clean `python:3.12` container downloaded only
+  > pentrep from TestPyPI, matched its SHA-256 to the built wheel, ran `pipx install` (dependencies from PyPI only) and
+  > `init` + `build -f html -f md`, all green. Docker run 46228369969 pushed `ghcr.io/rayhan212/pentrep:0.1.0rc1` (82 MB)
+  > on its second attempt; the first attempt was denied at the manifest step until the owner fixed the GHCR package access.
 - [ ] M7.9 verify: `uv run pytest -m "perf or not perf"` green; `docker run --rm -v "$PWD/tmp/m7:/work" ghcr.io/<github-user>/pentrep:0.1.0rc1 init && docker run --rm -v "$PWD/tmp/m7:/work" ghcr.io/<github-user>/pentrep:0.1.0rc1 build findings.yaml` produces 3 files; the Pages site shows the sample report; then bump to `0.1.0`, tag `v0.1.0`, and confirm `pipx install pentrep` from PyPI works
