@@ -403,4 +403,15 @@ Runnable at the end: `pipx install pentrep && pentrep init && pentrep build find
   > pentrep from TestPyPI, matched its SHA-256 to the built wheel, ran `pipx install` (dependencies from PyPI only) and
   > `init` + `build -f html -f md`, all green. Docker run 46228369969 pushed `ghcr.io/rayhan212/pentrep:0.1.0rc1` (82 MB)
   > on its second attempt; the first attempt was denied at the manifest step until the owner fixed the GHCR package access.
-- [ ] M7.9 verify: `uv run pytest -m "perf or not perf"` green; `docker run --rm -v "$PWD/tmp/m7:/work" ghcr.io/<github-user>/pentrep:0.1.0rc1 init && docker run --rm -v "$PWD/tmp/m7:/work" ghcr.io/<github-user>/pentrep:0.1.0rc1 build findings.yaml` produces 3 files; the Pages site shows the sample report; then bump to `0.1.0`, tag `v0.1.0`, and confirm `pipx install pentrep` from PyPI works
+- [x] M7.9 verify: `uv run pytest -m "perf or not perf"` green; `docker run --rm -v "$PWD/tmp/m7:/work" ghcr.io/<github-user>/pentrep:0.1.0rc1 init && docker run --rm -v "$PWD/tmp/m7:/work" ghcr.io/<github-user>/pentrep:0.1.0rc1 build findings.yaml` produces 3 files; the Pages site shows the sample report; then bump to `0.1.0`, tag `v0.1.0`, and confirm `pipx install pentrep` from PyPI works
+  > note: (2026-11-29): v0.1.0 released. The tag `v0.1.0` is on 3b1f8a1 (merge of PR #5), pushed by the owner after a first
+  > tag on the wrong commit was deleted; this session cannot push tags (HTTP 403).
+  > - `pytest -m "perf or not perf"` on the tag: 939 passed (benchmarks and pdf tests included, 0 skipped).
+  > - Release run 46230295474: PyPI publish green (approved in environment `pypi`). From this session,
+  >   `pipx install pentrep` from PyPI in a fresh venv gives `pentrep 0.1.0`, and the README quickstart (`init` + `build`)
+  >   writes HTML, MD and PDF.
+  > - Docker run 46230295486: the image is 82 MB and passed the in-CI smoke test (`init` + `build`, 3 files), then
+  >   `0.1.0` and `latest` were pushed with the same digest. An anonymous GHCR pull works (package public; tags 0.1.0rc1,
+  >   0.1.0, latest). `docker run` of the published image was not repeated here: there is no Docker daemon in this session.
+  > - Pages run 46229936601 on `main` (3b1f8a1) deployed successfully; the site itself is not reachable from this
+  >   session's network, and the owner confirmed it is live.
