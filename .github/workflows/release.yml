@@ -1,7 +1,7 @@
 name: Release
 
 # PyPI Trusted Publishing (FR-60): no API token is stored in the repository.
-#   v0.1.0-rc1 (any v*-rc* tag) -> TestPyPI, GitHub environment "testpypi"
+#   v0.1.0-rc1 (any v*-rc* tag) -> TestPyPI, GitHub environment "testpypi", then an install test
 #   v0.1.0     (vX.Y.Z)         -> PyPI,     GitHub environment "pypi" (required reviewer)
 on:
   push:
@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       target: ${{ steps.check.outputs.target }}
+      version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -43,6 +44,7 @@ jobs:
             exit 1
           fi
           echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Publishing $version to $target"
       - uses: actions/upload-artifact@v4
         with:
@@ -68,6 +70,48 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
+
+  verify-testpypi:
+    name: Install from TestPyPI in a clean python:3.12 container
+    needs: [build, testpypi]
+    runs-on: ubuntu-latest
+    container: python:3.12
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      PIPX_BIN_DIR: /usr/local/bin
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: built/
+      - name: Download pentrep from TestPyPI and compare it with the built wheel
+        run: |
+          # Only pentrep comes from TestPyPI; dependencies come from PyPI below. Mixing both indexes
+          # for dependencies would let any TestPyPI upload shadow a real package (dependency confusion).
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if python -m pip download --quiet --no-deps --only-binary=:all: \
+                --index-url https://test.pypi.org/simple/ -d testpypi "pentrep==$VERSION"; then
+              break
+            fi
+            echo "attempt $attempt: TestPyPI does not serve pentrep $VERSION yet, retrying in 30 s"
+            sleep 30
+          done
+          ls -l testpypi built
+          test "$(sha256sum testpypi/*.whl | cut -d' ' -f1)" = "$(sha256sum built/*.whl | cut -d' ' -f1)"
+      - name: pipx install (pentrep from the TestPyPI download, dependencies from PyPI)
+        run: |
+          python -m pip install --quiet pipx
+          pipx install --index-url https://pypi.org/simple/ \
+            --pip-args="--find-links $PWD/testpypi" "pentrep==$VERSION"
+      - name: init + build -f html -f md (PRD M7 acceptance criterion)
+        run: |
+          test "$(pentrep --version)" = "pentrep $VERSION"
+          cd "$(mktemp -d)"
+          pentrep init
+          pentrep build findings.yaml -f html -f md
+          test -s report/pentest-report.html
+          test -s report/pentest-report.md
+          ls -l report
 
   pypi:
     name: Publish to PyPI
